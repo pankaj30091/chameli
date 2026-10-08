@@ -1154,6 +1154,7 @@ _IGNORED_PROXY_HOST_SUFFIXES = (
 
 _BENIGN_PROXY_ERROR_SUBSTRINGS = (
     "connection cancelled",
+    "stream reset by client (cancel)",
     "peer closed connection",
     "client disconnected",
     "connection closed",
