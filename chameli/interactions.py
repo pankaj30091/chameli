@@ -55,6 +55,7 @@ from mitmproxy.tools.dump import DumpMaster
 from mitmproxy import http
 
 from .config import get_config
+from . import rdszip
 
 
 # Define COMMASPACE explicitly
@@ -264,14 +265,19 @@ def readRDS(filename, parent_request=""):
             get_chameli_logger().log_debug(
                 f"Reading RDS file locally: {filename}", {"file_path": filename, "operation": "read_local"}
             )
+            data = None
             if os.path.exists(filename):
                 get_chameli_logger().log_debug(
                     f"File size: {os.path.getsize(filename)} bytes",
                     {"file_path": filename, "file_size": os.path.getsize(filename)},
                 )
+            else:
+                # Folder may have been packed into a sibling <dir>.zip (see chameli.rdszip)
+                data = rdszip.read_r_from_zip(filename)
 
             # Read the RDS file locally
-            data = pyreadr.read_r(filename)
+            if data is None:
+                data = pyreadr.read_r(filename)
             if data:
                 return data[None]
         except Exception as e:
